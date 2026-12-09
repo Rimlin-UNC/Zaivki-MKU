@@ -90,7 +90,7 @@ cd "$ANDROID_DIR"
 GRADLE_ARGS=(
   "--no-daemon"
   "-PversionCode=${VERSION_CODE:-$(git -C "$ROOT_DIR" rev-list --count HEAD 2>/dev/null || echo 1)}"
-  "-PversionName=${VERSION_NAME:-1.0.0}"
+  "-PversionName=${VERSION_NAME:-1.1.0}"
   "-PbuildTimestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 )
 
@@ -101,21 +101,21 @@ if [ "$BUILD_TYPE" = "release" ]; then
   if [ "$SIGNED" = "true" ]; then
     [ -f "keystore.properties" ] || fail "keystore.properties не найден — см. scripts/generate-keystore.sh"
     log "Сборка подписанного release (APK + AAB)"
-    ./gradlew "${GRADLE_ARGS[@]}" :app:assembleRelease :app:bundleRelease
+    ./gradlew "${GRADLE_ARGS[@]}" :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease
   else
     log "Сборка release без ключа (debug-подпись) — только для проверки R8"
-    ./gradlew "${GRADLE_ARGS[@]}" :app:assembleRelease
+    ./gradlew "${GRADLE_ARGS[@]}" :app:testDebugUnitTest :app:assembleRelease
   fi
 else
-  log "Сборка debug APK"
-  ./gradlew "${GRADLE_ARGS[@]}" :app:assembleDebug
+  log "Сборка debug APK + тесты приложения + компиляция androidTest"
+  ./gradlew "${GRADLE_ARGS[@]}" :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest
 fi
 
 # ---------------------------------------------------------------------------
 # 4. Артефакты
 # ---------------------------------------------------------------------------
 mkdir -p "$DIST_DIR"
-VERSION_LABEL="${VERSION_NAME:-1.0.0}"
+VERSION_LABEL="${VERSION_NAME:-1.1.0}"
 rm -f "$DIST_DIR"/yamaster-*.apk "$DIST_DIR"/yamaster-*.aab "$DIST_DIR"/SHA256SUMS.txt
 
 if [ "$BUILD_TYPE" = "release" ]; then
@@ -127,6 +127,10 @@ else
 fi
 
 ( cd "$DIST_DIR" && sha256sum yamaster-* > SHA256SUMS.txt )
+
+# Сколько тестов прошло — фиксируем в отчёте сборки
+TEST_XML=$(ls app/build/test-results/testDebugUnitTest/*.xml core/build/test-results/test/*.xml 2>/dev/null | wc -l)
+log "JUnit XML-отчётов: $TEST_XML (app + core)"
 
 APK_PATH="$ANDROID_HOME/build-tools/35.0.0/apksigner"
 if [ -x "$APK_PATH" ]; then
