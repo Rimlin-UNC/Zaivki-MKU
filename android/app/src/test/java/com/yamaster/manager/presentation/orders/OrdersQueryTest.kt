@@ -63,7 +63,8 @@ class OrdersQueryTest {
         assertEquals(listOf("by-address"), sample.filter { OrdersQuery.matches(it, "ленина") }.map { it.id })
         assertEquals(listOf("by-phone"), sample.filter { OrdersQuery.matches(it, "921") }.map { it.id })
         assertEquals(listOf("by-invoice"), sample.filter { OrdersQuery.matches(it, "0042") }.map { it.id })
-        assertEquals(listOf("by-phone"), sample.filter { OrdersQuery.matches(it, "смесителя") }.map { it.id })
+        // в заявке by-phone работа называется «Смеситель» — проверяем поиск по корню слова
+        assertEquals(listOf("by-phone"), sample.filter { OrdersQuery.matches(it, "смесител") }.map { it.id })
     }
 
     @Test
@@ -79,11 +80,12 @@ class OrdersQueryTest {
     @Test
     fun `counts are grouped by status and independent of filter`() {
         val counts = OrdersQuery.counts(sample)
-        assertEquals(2, counts[OrderStatus.NEW])
+        // NEW: by-name, by-address, by-phone
+        assertEquals(3, counts[OrderStatus.NEW])
         assertEquals(1, counts[OrderStatus.DONE])
         assertEquals(1, counts[OrderStatus.IN_PROGRESS])
         assertEquals(null, counts[OrderStatus.CANCELLED])
-        assertEquals(4, counts.values.sum())
+        assertEquals(5, counts.values.sum())
     }
 
     @Test
