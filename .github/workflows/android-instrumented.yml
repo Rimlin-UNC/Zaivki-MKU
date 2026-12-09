@@ -65,6 +65,40 @@ jobs:
         if: failure()
         run: ./scripts/ci-report-failure.sh /tmp/instrumented.log 20
 
+      - name: Report executed tests
+        if: always()
+        run: |
+          set -u
+          shopt -s nullglob
+          FILES=(android/app/build/outputs/androidTest-results/connected/**/*.xml
+                 android/app/build/outputs/androidTest-results/connected/*.xml)
+          if [ ${#FILES[@]} -eq 0 ]; then
+            echo "::warning::XML-результаты инструментальных тестов не найдены — проверьте, что тесты действительно запускались"
+            find android/app/build/outputs -maxdepth 4 -type f | head -20
+            exit 0
+          fi
+          python3 - "${FILES[@]}" <<'PY_XML'
+          import sys, xml.etree.ElementTree as ET
+          total = failed = skipped = 0
+          for path in sys.argv[1:]:
+              try:
+                  root = ET.parse(path).getroot()
+              except Exception:
+                  continue
+              for suite in ([root] if root.tag == 'testsuite' else root.iter('testsuite')):
+                  total += int(suite.get('tests', 0))
+                  failed += int(suite.get('failures', 0)) + int(suite.get('errors', 0))
+                  skipped += int(suite.get('skipped', 0))
+              for case in root.iter('testcase'):
+                  status = 'FAIL' if (case.find('failure') is not None or case.find('error') is not None) else 'OK'
+                  if case.find('skipped') is not None:
+                      status = 'SKIP'
+                  print(f"::notice::[{status}] {case.get('classname','?')}.{case.get('name','?')}")
+          print(f"::notice::Инструментальные тесты: всего {total}, упало {failed}, пропущено {skipped}")
+          if total == 0:
+              print("::warning::Запущено 0 инструментальных тестов — проверьте конфигурацию androidTest")
+          PY_XML
+
       - name: Upload instrumented test reports
         if: always()
         uses: actions/upload-artifact@v4
