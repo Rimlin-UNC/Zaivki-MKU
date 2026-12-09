@@ -22,7 +22,9 @@ Android-приложение для оформления и учёта заяв�
 ```
 
 Текущая версия: **1.1.0** (см. [docs/release/CHANGELOG.md](./docs/release/CHANGELOG.md)).
-Готовые сборки — в GitHub Releases по тегу `v1.1.0` и в артефактах CI.
+Готовая сборка: [Releases → v1.1.0](https://github.com/Rimlin-UNC/Zaivki-MKU/releases/tag/v1.1.0)
+— `yamaster-1.1.0.apk` (26 МБ, Android 11+), `yamaster-1.1.0.aab` для Google Play,
+`SHA256SUMS.txt`. Debug-сборки — в артефактах CI.
 
 Или вручную:
 
