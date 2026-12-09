@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Тема splash-экрана (Android 12+ использует SplashScreen API) -->
+    <style name="Theme.Yamaster.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/orange_500</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Yamaster</item>
+    </style>
+
+    <!-- Основная тема: всё остальное рисует Jetpack Compose -->
+    <style name="Theme.Yamaster" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/gray_light</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

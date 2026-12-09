@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Передний слой адаптивной иконки: стилизованная плитка (бренд «Ямастер») -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,31 L53,31 A5,5 0 0 1 58,36 L58,58 A5,5 0 0 1 53,63 L31,63 A5,5 0 0 1 26,58 L26,36 A5,5 0 0 1 31,31 Z" />
+    <path
+        android:fillAlpha="0.85"
+        android:fillColor="#FFFFFF"
+        android:pathData="M64,31 L82,31 A5,5 0 0 1 87,36 L87,54 A5,5 0 0 1 82,59 L64,59 A5,5 0 0 1 59,54 L59,36 A5,5 0 0 1 64,31 Z" />
+    <path
+        android:fillAlpha="0.85"
+        android:fillColor="#FFFFFF"
+        android:pathData="M26,69 L48,69 A5,5 0 0 1 53,74 L53,77 A5,5 0 0 1 48,82 L26,82 A5,5 0 0 1 21,77 L21,74 A5,5 0 0 1 26,69 Z" />
+    <path
+        android:fillAlpha="0.45"
+        android:fillColor="#FFFFFF"
+        android:pathData="M59,69 L87,69 A5,5 0 0 1 87,69 L87,82 L59,82 A5,5 0 0 1 59,82 Z" />
+</vector>

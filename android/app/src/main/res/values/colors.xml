@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Фирменная палитра «Ямастер» -->
+    <color name="orange_500">#FFF57C00</color>
+    <color name="orange_600">#FFE65100</color>
+    <color name="orange_400">#FFFFAB00</color>
+    <color name="orange_accent">#FFFF6D00</color>
+    <color name="black_900">#FF1A1A1A</color>
+    <color name="black_800">#FF121212</color>
+    <color name="gray_light">#FFF5F5F5</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="success">#FF43A047</color>
+    <color name="danger">#FFE53935</color>
+
+    <!-- Иконка приложения (адаптивная) -->
+    <color name="ic_launcher_background">#FFF57C00</color>
+</resources>
