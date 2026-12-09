@@ -1,9 +1,19 @@
+// Модуль общей бизнес-логики: чистый Kotlin (JVM), без Android SDK.
+// Версия плагина задана один раз в корневом build.gradle.kts.
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    id("org.jetbrains.kotlin.jvm")
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 kotlin {
-    jvmToolchain(17)
+    // Без jvmToolchain(): не требует скачивания toolchain-дистрибутива в CI.
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
 }
 
 dependencies {
