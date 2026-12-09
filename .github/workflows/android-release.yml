@@ -36,13 +36,7 @@ jobs:
           java-version: "17"
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          cmdline-tools-version: "11076708"
-
-      - run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" > /dev/null
+        run: ./scripts/setup-android-sdk.sh
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -79,8 +73,9 @@ jobs:
           chmod 600 keystore.properties yamaster-release.jks
 
       - name: Build APK + AAB
-        working-directory: android
         run: |
+          cd android
+          set -o pipefail
           ./gradlew --no-daemon \
             -PversionName=${{ steps.ver.outputs.name }} \
             -PversionCode=${{ steps.ver.outputs.code }} \
