@@ -1,4 +1,4 @@
-# dist/
+# Артефакты сборки (`dist/`)
 
 Сюда `scripts/build-apk.sh` и CI складывают готовые артефакты:
 
@@ -13,3 +13,6 @@ SHA256SUMS.txt                    контрольные суммы
 GitHub Actions → Artifacts или из GitHub Release по тегу `vX.Y.Z`.
 
 Сборка: `./scripts/build-apk.sh [--release [--signed]]` — см. `docs/02-build-local-and-ci.md`.
+
+Каталог `dist/` создаётся скриптом автоматически; в git от него хранится только `.gitkeep`,
+поэтому описание артефактов вынесено в этот файл (`docs/release/`).

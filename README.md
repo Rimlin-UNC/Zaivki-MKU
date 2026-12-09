@@ -69,6 +69,7 @@ dist/       готовые APK/AAB и SHA256SUMS.txt (в git не коммитя
 - [docs/06-security-and-compliance.md](./docs/06-security-and-compliance.md) — ИБ и 152-ФЗ
 - [docs/07-roadmap.md](./docs/07-roadmap.md) — план развития
 - [docs/qa/test-plan.md](./docs/qa/test-plan.md) — матрица устройств и сценариев
+- [docs/release/artifacts.md](./docs/release/artifacts.md) — что лежит в `dist/` и откуда скачать APK
 
 ## Требования Google Play
 

@@ -66,6 +66,7 @@
 │   ├── 07-roadmap.md              план развития по кварталам
 │   ├── qa/test-plan.md            тест-матрица устройств и сценариев
 │   ├── release/CHANGELOG.md       история версий (веди по Keep a Changelog)
+│   ├── release/artifacts.md       что лежит в dist/ и как оттуда забирать APK
 │   └── adr/                       архитектурные решения (ADR)
 ├── scripts/                       ← ОТДЕЛ DEVOPS (локальные инструменты)
 │   ├── setup-android-sdk.sh       подготовка SDK
@@ -75,7 +76,7 @@
 ├── .github/workflows/
 │   ├── android-ci.yml             CI: тесты + debug APK + release-проверка
 │   └── android-release.yml        релиз по тегу: подпись, GitHub Release
-├── dist/                          артефакты сборки (APK/AAB, в git не кладём)
+├── dist/                          артефакты сборки (APK/AAB, в git только .gitkeep)
 └── google_drive/                  временная выгрузка исходников (в .gitignore)
 ```
 
