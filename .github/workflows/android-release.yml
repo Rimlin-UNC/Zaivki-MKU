@@ -96,11 +96,28 @@ jobs:
       - name: Rename artifacts
         working-directory: android
         run: |
+          set -euo pipefail
+          NAME="${{ steps.ver.outputs.name }}"
           mkdir -p ../dist
-          cp app/build/outputs/apk/release/*.apk "../dist/yamaster-${{ steps.ver.outputs.name }}.apk"
-          cp app/build/outputs/bundle/release/*.aab "../dist/yamaster-${{ steps.ver.outputs.name }}.aab"
-          sha256sum ../dist/* > ../dist/SHA256SUMS.txt
-          cat ../dist/SHA256SUMS.txt
+          rm -f ../dist/*.apk ../dist/*.aab ../dist/SHA256SUMS.txt
+
+          for APK in app/build/outputs/apk/release/*.apk; do
+            [ -s "$APK" ] || { echo "::error::release APK пустой или не собран"; exit 1; }
+            cp "$APK" "../dist/yamaster-${NAME}.apk"
+          done
+          for AAB in app/build/outputs/bundle/release/*.aab; do
+            [ -s "$AAB" ] || { echo "::error::release AAB пустой или не собран"; exit 1; }
+            cp "$AAB" "../dist/yamaster-${NAME}.aab"
+          done
+
+          cd ../dist
+          # суммы только по артефактам: файл не должен попадать в свой же список
+          sha256sum yamaster-*.apk yamaster-*.aab | tee SHA256SUMS.txt
+          # GitHub отклоняет release-ассеты нулевого размера — проверяем заранее
+          for F in yamaster-*.apk yamaster-*.aab SHA256SUMS.txt; do
+            [ -s "$F" ] || { echo "::error::$F имеет нулевой размер"; exit 1; }
+            echo "OK $F — $(stat -c%s "$F") байт"
+          done
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -113,7 +130,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
-          files: dist/*
+          files: |
+            dist/yamaster-*.apk
+            dist/yamaster-*.aab
+            dist/SHA256SUMS.txt
+          fail_on_unmatched_files: true
           generate_release_notes: true
           body: |
             ## Ямастер ${{ steps.ver.outputs.name }}
