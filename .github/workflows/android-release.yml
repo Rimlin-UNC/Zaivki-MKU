@@ -48,10 +48,27 @@ jobs:
           else
             NAME="${GITHUB_REF_NAME#v}"
           fi
-          CODE=$(git rev-list --count HEAD)
+          # versionCode должен монотонно расти для Google Play.
+          # Берём число коммитов в main (стабильная история) + запас,
+          # чтобы версия с ветки никогда не оказалась «старше» следующего релиза.
+          BRANCH_COMMITS=$(git rev-list --count origin/main)
+          CODE=$(( BRANCH_COMMITS + ${VERSION_CODE_OFFSET:-0} ))
+          if [ "$CODE" -lt "${MIN_VERSION_CODE:-0}" ]; then
+            CODE="${MIN_VERSION_CODE}"
+          fi
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "Собираем версию $NAME (versionCode=$CODE)"
+          echo "Собираем версию $NAME (versionCode=$CODE, коммитов в main: $BRANCH_COMMITS)"
+
+      - name: Validate tag matches CHANGELOG
+        run: |
+          set -u
+          NAME="${{ steps.ver.outputs.name }}"
+          if grep -q "^## \[$NAME\]" docs/release/CHANGELOG.md; then
+            echo "CHANGELOG содержит раздел $NAME"
+          else
+            echo "::warning::в CHANGELOG нет раздела [$NAME] — добавьте перед публикацией"
+          fi
 
       # Секреты недоступны в `if`, поэтому наличие ключа определяем по env.
       # Без секретов сборка продолжится с debug-подписью (см. app/build.gradle.kts).
@@ -119,6 +136,28 @@ jobs:
             echo "OK $F — $(stat -c%s "$F") байт"
           done
 
+      - name: Write build facts
+        run: |
+          set -u
+          {
+            echo ""
+            echo "### Факты сборки"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Версия | ${{ steps.ver.outputs.name }} |"
+            echo "| versionCode | ${{ steps.ver.outputs.code }} |"
+            echo "| Коммит | \`${GITHUB_SHA:0:12}\` |"
+            echo "| Сборка (UTC) | $(date -u +%Y-%m-%dT%H:%M:%SZ) |"
+            echo "| JDK / Gradle | 17 / 8.9 |"
+            for F in dist/*.apk dist/*.aab; do
+              [ -f "$F" ] || continue
+              echo "| ${F##*/} | $(( $(stat -c%s "$F") / 1024 )) КБ |"
+            done
+            echo "| sha256 | в файле SHA256SUMS.txt |"
+          } >> dist/RELEASE_FACTS.md
+          cat dist/RELEASE_FACTS.md
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -134,6 +173,9 @@ jobs:
             dist/yamaster-*.apk
             dist/yamaster-*.aab
             dist/SHA256SUMS.txt
+            dist/RELEASE_FACTS.md
+          append_body: true
+          body_path: dist/RELEASE_FACTS.md
           fail_on_unmatched_files: true
           generate_release_notes: true
           body: |
