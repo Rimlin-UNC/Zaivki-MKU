@@ -29,11 +29,21 @@ class OrderRulesTest {
 
     @Test
     fun `validation reports all problems at once`() {
+        // Объект МКУ выбран, организация — нет, работ нет, заказчик пуст.
         val result = OrderRules.validate(emptyList(), "", hasMkuObject = true, hasMkuOrganization = false)
         assertFalse(result.isValid)
-        assertEquals(2, result.errors.size)
-        assertTrue(result.errors.any { it.contains("заказчика") })
-        assertTrue(result.errors.any { it.contains("МКУ") })
+        // «Укажите имя заказчика» здесь не применяется: заявка оформляется на объект МКУ
+        assertEquals(2, result.errors.size, "ожидались две ошибки: ${result.errors}")
+        assertTrue(result.errors.any { it.contains("организацию МКУ") }, "${result.errors}")
+        assertTrue(result.errors.any { it.contains("хотя бы одну работу") }, "${result.errors}")
+    }
+
+    @Test
+    fun `validation requires customer name for non-mku order`() {
+        val result = OrderRules.validate(lines, "", hasMkuObject = false, hasMkuOrganization = false)
+        assertFalse(result.isValid)
+        assertEquals(1, result.errors.size, "${result.errors}")
+        assertTrue(result.errors.first().contains("заказчика"))
     }
 
     @Test

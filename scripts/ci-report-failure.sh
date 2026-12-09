@@ -79,13 +79,16 @@ except Exception as exc:
     sys.exit(0)
 for case in root.iter('testcase'):
     for failure in list(case.findall('failure')) + list(case.findall('error')):
-        text = (failure.text or '').strip().splitlines()
+        text = [l.strip() for l in (failure.text or '').splitlines() if l.strip()]
         head = text[0] if text else (failure.get('message') or 'без сообщения')
-        msg = f"{case.get('classname','?')}.{case.get('name','?')}: {head}"[:900]
-        print(f"::error::{msg}")
-        # первые 3 строки трассировки — в вывод шага
-        for line in text[1:4]:
-            print(f"    {line.strip()[:300]}")
+        # expected/actual обычно во второй-третьей строке — самое важное для диагноза
+        detail = ' | '.join(text[1:3])
+        msg = f"{case.get('classname','?')}.{case.get('name','?')}: {head}"
+        if detail:
+            msg += f" -> {detail}"
+        print(f"::error::{msg[:900]}")
+        for line in text[3:5]:
+            print(f"    {line[:300]}")
 PY_XML
 done
 
