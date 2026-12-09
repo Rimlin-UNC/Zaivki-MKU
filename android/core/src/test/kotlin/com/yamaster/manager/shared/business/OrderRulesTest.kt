@@ -34,8 +34,8 @@ class OrderRulesTest {
         assertFalse(result.isValid)
         // «Укажите имя заказчика» здесь не применяется: заявка оформляется на объект МКУ
         assertEquals("ожидались две ошибки: ${result.errors}", 2, result.errors.size)
-        assertTrue(result.errors.any { it.contains("организацию МКУ") }, "${result.errors}")
-        assertTrue(result.errors.any { it.contains("хотя бы одну работу") }, "${result.errors}")
+        assertTrue("${result.errors}", result.errors.any { it.contains("организацию МКУ") })
+        assertTrue("${result.errors}", result.errors.any { it.contains("хотя бы одну работу") })
     }
 
     @Test
