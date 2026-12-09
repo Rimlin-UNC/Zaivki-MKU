@@ -1,3 +1,4 @@
+import java.time.Instant
 import java.util.Properties
 
 plugins {
@@ -19,7 +20,7 @@ val appVersionName = providers.gradleProperty("versionName").orNull ?: "1.0.0"
 val apiBaseUrl = providers.gradleProperty("apiBaseUrl").orNull ?: "https://api.yamaster.ru/v1/"
 val buildTimestamp = providers.gradleProperty("buildTimestamp").orNull
     ?: System.getenv("BUILD_TIMESTAMP")
-    ?: java.time.Instant.now().toString()
+    ?: Instant.now().toString()
 
 // ---------------------------------------------------------------------------
 // Подпись релиза. Файл keystore.properties не хранится в git (см. .gitignore).
