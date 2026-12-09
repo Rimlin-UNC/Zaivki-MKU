@@ -44,7 +44,7 @@ jobs:
         run: |
           cd android
           set -o pipefail
-          ./gradlew --no-daemon :core:test 2>&1 | tee /tmp/core-test.log
+          ./gradlew --no-daemon --stacktrace :core:test 2>&1 | tee /tmp/core-test.log
       - name: Report failure details
         if: failure()
         run: ./scripts/ci-report-failure.sh /tmp/core-test.log

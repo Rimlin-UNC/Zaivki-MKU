@@ -42,5 +42,15 @@ if clean "$LOG" | grep -q '^e: '; then
   clean "$LOG" | grep -n -A 3 '^e: ' | head -n 40
 fi
 
+# Контекст Gradle «What went wrong» — самое ценное место лога
+echo "=== Gradle: What went wrong ==="
+clean "$LOG" | grep -n -A 12 'What went wrong' | head -n 25
+
+# По одной аннотации на каждую содержательную строку ошибки Gradle
+while IFS= read -r line; do
+  msg=$(printf '%s' "$line" | sed -e 's/^[[:space:]]*//' | cut -c1-900)
+  [ -n "$msg" ] && echo "::error::$msg"
+done < <(clean "$LOG" | grep -A 6 'What went wrong' | grep -vE 'What went wrong|^\* Try|^--$|^$' | head -n 6)
+
 echo "=== Последние 30 строк лога ==="
 clean "$LOG" | tail -n 30
