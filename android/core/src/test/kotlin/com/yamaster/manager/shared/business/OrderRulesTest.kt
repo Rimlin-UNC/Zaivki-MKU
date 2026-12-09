@@ -120,7 +120,12 @@ class OrderRulesTest {
         assertEquals("позиция", Formatters.plural(1, "позиция", "позиции", "позиций"))
         assertEquals("позиции", Formatters.plural(3, "позиция", "позиции", "позиций"))
         assertEquals("позиций", Formatters.plural(11, "позиция", "позиции", "позиций"))
-        assertEquals("позиций", Formatters.plural(21, "позиция", "позиции", "позиций"))
+        // 21 → «21 позиция» (mod10 == 1 и mod100 != 11), 12 и 14 — исключения
+        assertEquals("позиция", Formatters.plural(21, "позиция", "позиции", "позиций"))
+        assertEquals("позиций", Formatters.plural(12, "позиция", "позиции", "позиций"))
+        assertEquals("позиций", Formatters.plural(14, "позиция", "позиции", "позиций"))
+        assertEquals("позиции", Formatters.plural(22, "позиция", "позиции", "позиций"))
+        assertEquals("позиций", Formatters.plural(0, "позиция", "позиции", "позиций"))
         // проверяем и полную фразу, как её собирает UI-уведомление
         assertEquals(
             "5 позиций",
