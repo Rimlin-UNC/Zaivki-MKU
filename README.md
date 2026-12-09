@@ -17,8 +17,14 @@ Android-приложение для оформления и учёта заяв�
 ```bash
 ./scripts/setup-android-sdk.sh     # один раз: JDK 17 + Android SDK 35
 ./scripts/preflight-check.sh       # состояние репозитория и проверки
-./scripts/build-apk.sh             # APK → dist/yamaster-<version>-debug.apk
+./scripts/build-apk.sh             # debug APK + 36 тестов → dist/yamaster-1.1.0-debug.apk
+./scripts/build-apk.sh --release   # release APK/AAB (R8), подпись — ключ или debug
 ```
+
+Текущая версия: **1.1.0** (см. [docs/release/CHANGELOG.md](./docs/release/CHANGELOG.md)).
+Готовая сборка: [Releases → v1.1.0](https://github.com/Rimlin-UNC/Zaivki-MKU/releases/tag/v1.1.0)
+— `yamaster-1.1.0.apk` (26 МБ, Android 11+), `yamaster-1.1.0.aab` для Google Play,
+`SHA256SUMS.txt`. Debug-сборки — в артефактах CI.
 
 Или вручную:
 

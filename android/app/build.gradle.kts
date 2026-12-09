@@ -16,7 +16,7 @@ plugins {
 //   -PbuildTimestamp=2026-12-09T10:00:00Z
 // ---------------------------------------------------------------------------
 val appVersionCode = (providers.gradleProperty("versionCode").orNull ?: "1").toInt()
-val appVersionName = providers.gradleProperty("versionName").orNull ?: "1.0.0"
+val appVersionName = providers.gradleProperty("versionName").orNull ?: "1.1.0"
 val apiBaseUrl = providers.gradleProperty("apiBaseUrl").orNull ?: "https://api.yamaster.ru/v1/"
 val buildTimestamp = providers.gradleProperty("buildTimestamp").orNull
     ?: System.getenv("BUILD_TIMESTAMP")
