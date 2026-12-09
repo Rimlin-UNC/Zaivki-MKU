@@ -19,7 +19,7 @@
 
 ## 2. Что уже покрыто
 
-### 2.1 Бизнес-логика `:core` (гейт G1) — 15 тестов
+### 2.1 Бизнес-логика `:core` (гейт G1) — 12 тестов
 
 `android/core/src/test/.../OrderRulesTest.kt`:
 
@@ -39,7 +39,7 @@
 Entity ⇄ Domain, сортировка позиций по `position`, фото позиции, неизвестный статус →
 `NEW`, отмена заявки без номера счёта, `displayNumber` из префикса id.
 
-### 2.3 Логика списка заявок `:app` — 12 тестов
+### 2.3 Логика списка заявок `:app` — 11 тестов
 
 `android/app/src/test/.../presentation/orders/OrdersQueryTest.kt`. Сама логика вынесена
 из ViewModel в чистый объект `OrdersQuery` (поиск по ФИО/адресу/телефону/счёту/работам,
@@ -54,7 +54,9 @@ Entity ⇄ Domain, сортировка позиций по `position`, фото
 присвоение номера счёта + поиск по номеру, сортировка `observeAll` по `updatedAt`,
 upsert без дублей, удаление фото только у одной позиции.
 
-**Итого автоматических тестов: 40** (15 + 6 + 12 + 7).
+**Итого автоматических тестов: 36** (12 JVM `:core` + 6 + 11 JVM `:app` + 7 инструментальных),
+около 136 проверок (assert). Дополнительно на каждом push проверяется, что
+инструментальные тесты компилируются (`:app:assembleDebugAndroidTest`).
 
 ## 3. Обязательные проверки (quality gates)
 
@@ -68,7 +70,8 @@ upsert без дублей, удаление фото только у одной
 | G6 | `./scripts/preflight-check.sh` | релиз | ~5 с |
 | G7 | smoke по `04-release-runbook.md` §4 | релиз | ~20 мин |
 | G8 | `apksigner verify --print-certs <apk>` | публикация | ~2 с |
-| G9 | `./gradlew :app:connectedDebugAndroidTest` (эмулятор API 34) | merge при изменении `androidTest/`, ночной прогон | ~10–15 мин |
+| G9a | `./gradlew :app:assembleDebugAndroidTest` | merge (каждый push, в CI) | ~40 с |
+| G9b | `./gradlew :app:connectedDebugAndroidTest` (эмулятор API 34) | ручной/ночной прогон | ~10–15 мин |
 
 ## 4. Что обязательно покрывать тестом (Definition of Done)
 
