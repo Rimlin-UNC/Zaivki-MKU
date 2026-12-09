@@ -39,7 +39,7 @@ data class OrdersUiState(
     val message: String? = null
 ) {
     companion object {
-        const val FILTER_ALL = "all"
+        const val FILTER_ALL = OrdersQuery.FILTER_ALL
     }
 }
 
@@ -78,14 +78,9 @@ class OrdersViewModel @Inject constructor(
         sortOrder,
         settings
     ) { orders, text, filter, sort, _ ->
-        val counts = orders.groupingBy { it.status }.eachCount()
-        val filtered = orders
-            .filter { order -> filter == OrdersUiState.FILTER_ALL || order.status.key == filter }
-            .filter { order -> matches(order, text) }
-            .let { list -> sortOrders(list, sort) }
         OrdersUiState(
-            orders = filtered,
-            counts = counts,
+            orders = OrdersQuery.apply(orders, text, filter, sort),
+            counts = OrdersQuery.counts(orders),
             query = text,
             statusFilter = filter,
             sort = sort
@@ -101,24 +96,6 @@ class OrdersViewModel @Inject constructor(
         viewModelScope.launch {
             settings.collect { hapticHelper.setEnabled(it.hapticEnabled) }
         }
-    }
-
-    private fun matches(order: Order, text: String): Boolean {
-        if (text.isBlank()) return true
-        val q = text.trim().lowercase()
-        return order.customerName.lowercase().contains(q) ||
-            order.customerAddress.lowercase().contains(q) ||
-            order.customerPhone.lowercase().contains(q) ||
-            (order.invoiceNumber?.lowercase()?.contains(q) == true) ||
-            order.items.any { it.name.lowercase().contains(q) }
-    }
-
-    private fun sortOrders(list: List<Order>, sort: SortOrder): List<Order> = when (sort) {
-        SortOrder.DATE_DESC -> list.sortedByDescending { it.updatedAt }
-        SortOrder.DATE_ASC -> list.sortedBy { it.updatedAt }
-        SortOrder.SUM_DESC -> list.sortedByDescending { it.total }
-        SortOrder.SUM_ASC -> list.sortedBy { it.total }
-        SortOrder.STATUS -> list.sortedWith(compareBy({ it.status.ordinal }, { it.updatedAt })).reversed()
     }
 
     // ---------- Действия пользователя ----------

@@ -92,6 +92,23 @@ jobs:
         working-directory: android
         continue-on-error: true
         run: ./gradlew --no-daemon :app:lintDebug
+      - name: Report APK facts
+        if: success()
+        run: |
+          APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+          AAB=$(ls android/app/build/outputs/bundle/release/*.aab 2>/dev/null | head -1 || true)
+          SIZE=$(stat -c%s "$APK")
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | head -1)
+          BADGING=$("$AAPT" dump badging "$APK" | head -1)
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | head -1)
+          SIGNER=$("$APKSIGNER" verify --print-certs "$APK" | head -2 | tr '\n' ' ')
+          echo "APK: $APK ($((SIZE/1024)) КБ)"
+          echo "$BADGING"
+          echo "Подпись: $SIGNER"
+          echo "::notice::APK собран: ${APK##*/}, $((SIZE/1024)) КБ | $BADGING"
+          echo "::notice::Подпись APK: $SIGNER"
+          [ -n "$AAB" ] && echo "::notice::AAB собран: ${AAB##*/} ($(( $(stat -c%s "$AAB")/1024 )) КБ)"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -133,6 +150,19 @@ jobs:
       - name: Report failure details
         if: failure()
         run: ./scripts/ci-report-failure.sh /tmp/build-release.log 20
+      - name: Report release artifacts
+        if: success()
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | head -1)
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | head -1)
+          for APK in android/app/build/outputs/apk/release/*.apk; do
+            echo "::notice::release APK ${APK##*/}: $(( $(stat -c%s "$APK")/1024 )) КБ | $("$AAPT" dump badging "$APK" | head -1)"
+            "$APKSIGNER" verify --print-certs "$APK" | head -2
+          done
+          for AAB in android/app/build/outputs/bundle/release/*.aab; do
+            echo "::notice::release AAB ${AAB##*/}: $(( $(stat -c%s "$AAB")/1024 )) КБ (minify+R8 прошёл)"
+          done
+
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
