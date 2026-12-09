@@ -95,19 +95,25 @@ jobs:
       - name: Report APK facts
         if: success()
         run: |
+          set -u
+          SDK="${ANDROID_HOME:-$(grep -s '^sdk.dir=' android/local.properties | cut -d= -f2)}"
           APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
-          AAB=$(ls android/app/build/outputs/bundle/release/*.aab 2>/dev/null | head -1 || true)
-          SIZE=$(stat -c%s "$APK")
-          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | head -1)
-          BADGING=$("$AAPT" dump badging "$APK" | head -1)
-          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | head -1)
-          SIGNER=$("$APKSIGNER" verify --print-certs "$APK" | head -2 | tr '\n' ' ')
-          echo "APK: $APK ($((SIZE/1024)) КБ)"
-          echo "$BADGING"
-          echo "Подпись: $SIGNER"
-          echo "::notice::APK собран: ${APK##*/}, $((SIZE/1024)) КБ | $BADGING"
+          AAPT=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | head -1)
+          APKSIGNER=$(ls "$SDK"/build-tools/*/apksigner 2>/dev/null | head -1)
+          SIZE=$(( $(stat -c%s "$APK") / 1024 ))
+          BADGING=$("$AAPT" dump badging "$APK" 2>/dev/null | head -1 || true)
+          SIGNER=$("$APKSIGNER" verify --print-certs "$APK" 2>&1 | head -2 | tr '\n' ' ' || true)
+          echo "APK: $APK — ${SIZE} КБ"
+          echo "badging: $BADGING"
+          echo "подпись: $SIGNER"
+          echo "::notice::APK собран: ${APK##*/}, ${SIZE} КБ | $BADGING"
           echo "::notice::Подпись APK: $SIGNER"
-          [ -n "$AAB" ] && echo "::notice::AAB собран: ${AAB##*/} ($(( $(stat -c%s "$AAB")/1024 )) КБ)"
+          for AAB in android/app/build/outputs/bundle/release/*.aab; do
+            if [ -f "$AAB" ]; then
+              echo "::notice::AAB: ${AAB##*/} ($(( $(stat -c%s "$AAB") / 1024 )) КБ)"
+            fi
+          done
+          exit 0
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
@@ -153,15 +159,21 @@ jobs:
       - name: Report release artifacts
         if: success()
         run: |
-          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | head -1)
-          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | head -1)
+          set -u
+          SDK="${ANDROID_HOME:-$(grep -s '^sdk.dir=' android/local.properties | cut -d= -f2)}"
+          AAPT=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | head -1)
+          APKSIGNER=$(ls "$SDK"/build-tools/*/apksigner 2>/dev/null | head -1)
           for APK in android/app/build/outputs/apk/release/*.apk; do
-            echo "::notice::release APK ${APK##*/}: $(( $(stat -c%s "$APK")/1024 )) КБ | $("$AAPT" dump badging "$APK" | head -1)"
-            "$APKSIGNER" verify --print-certs "$APK" | head -2
+            [ -f "$APK" ] || continue
+            BADGING=$("$AAPT" dump badging "$APK" 2>/dev/null | head -1 || true)
+            echo "::notice::release APK ${APK##*/}: $(( $(stat -c%s "$APK") / 1024 )) КБ | $BADGING"
+            "$APKSIGNER" verify --print-certs "$APK" 2>&1 | head -2 || true
           done
           for AAB in android/app/build/outputs/bundle/release/*.aab; do
-            echo "::notice::release AAB ${AAB##*/}: $(( $(stat -c%s "$AAB")/1024 )) КБ (minify+R8 прошёл)"
+            [ -f "$AAB" ] || continue
+            echo "::notice::release AAB ${AAB##*/}: $(( $(stat -c%s "$AAB") / 1024 )) КБ — R8/shrink прошли"
           done
+          exit 0
 
       - name: Upload AAB
         uses: actions/upload-artifact@v4
