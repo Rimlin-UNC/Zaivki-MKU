@@ -1,0 +1,21 @@
+# ---- Выгрузки во временное окружение / артефакты сборки ----
+/google_drive/
+dist/*.apk
+dist/*.aab
+*.log
+
+# ---- Android ----
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+captures/
+*.jks
+*.keystore
+keystore.properties
+
+# ---- ОС и редакторы ----
+.DS_Store
+Thumbs.db
+.vscode/

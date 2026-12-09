@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ямастер</string>
+    <string name="app_subtitle">Управление заявками</string>
+
+    <!-- Экраны -->
+    <string name="tab_orders">Заявки</string>
+    <string name="tab_services">Услуги</string>
+    <string name="tab_profiles">Профили</string>
+    <string name="tab_analytics">Аналитика</string>
+    <string name="tab_settings">Настройки</string>
+
+    <!-- Статусы заявок -->
+    <string name="status_new">Новая</string>
+    <string name="status_in_progress">В работе</string>
+    <string name="status_done">Выполнена</string>
+    <string name="status_cancelled">Отменена</string>
+
+    <!-- Общие действия -->
+    <string name="action_save">Сохранить</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_add">Добавить</string>
+    <string name="action_edit">Редактировать</string>
+    <string name="action_share">Отправить</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_search">Поиск</string>
+    <string name="action_export">Экспорт</string>
+
+    <!-- Ярлыки -->
+    <string name="shortcut_new_order_short">Новая заявка</string>
+    <string name="shortcut_new_order_long">Создать заявку на работы</string>
+    <string name="shortcut_scan_short">Сканировать QR</string>
+    <string name="shortcut_scan_long">Открыть заявку по QR-коду</string>
+
+    <!-- Уведомления -->
+    <string name="notification_channel_reminders">Напоминания по заявкам</string>
+    <string name="notification_channel_reminders_desc">Напоминания о незавершённых заявках</string>
+    <string name="notification_unfinished_title">Незавершённые заявки</string>
+
+    <!-- Биометрия -->
+    <string name="biometric_title">Вход в Ямастер</string>
+    <string name="biometric_subtitle">Подтвердите отпечатком или лицом</string>
+</resources>

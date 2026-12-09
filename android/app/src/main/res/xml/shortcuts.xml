@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Статические ярлыки приложения (Android 11+) -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:shortcutId="new_order"
+        android:shortcutLongLabel="@string/shortcut_new_order_long"
+        android:shortcutShortLabel="@string/shortcut_new_order_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="yamaster://order/new"
+            android:targetClass="com.yamaster.manager.MainActivity"
+            android:targetPackage="com.yamaster.manager" />
+    </shortcut>
+
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_launcher_foreground"
+        android:shortcutId="scan_qr"
+        android:shortcutLongLabel="@string/shortcut_scan_long"
+        android:shortcutShortLabel="@string/shortcut_scan_short">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="yamaster://scan"
+            android:targetClass="com.yamaster.manager.MainActivity"
+            android:targetPackage="com.yamaster.manager" />
+    </shortcut>
+</shortcuts>

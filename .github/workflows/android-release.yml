@@ -1,0 +1,123 @@
+name: Android Release
+
+# Запуск: git tag v1.0.0 && git push origin v1.0.0
+# Требуемые секреты репозитория:
+#   SIGNING_KEYSTORE_BASE64  — base64 от yamaster-release.jks
+#   SIGNING_STORE_PASSWORD   — пароль хранилища
+#   SIGNING_KEY_ALIAS        — alias ключа (например, yamaster)
+#   SIGNING_KEY_PASSWORD     — пароль ключа
+# Без секретов собирается APK, подписанный debug-ключом (не для Play).
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      versionName:
+        description: "Версия (например, 1.1.0)"
+        required: true
+        default: "1.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build signed APK & AAB
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        run: ./scripts/setup-android-sdk.sh
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Derive version
+        id: ver
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            NAME="${{ github.event.inputs.versionName }}"
+          else
+            NAME="${GITHUB_REF_NAME#v}"
+          fi
+          CODE=$(git rev-list --count HEAD)
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Собираем версию $NAME (versionCode=$CODE)"
+
+      # Секреты недоступны в `if`, поэтому наличие ключа определяем по env.
+      # Без секретов сборка продолжится с debug-подписью (см. app/build.gradle.kts).
+      - name: Restore keystore
+        working-directory: android
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          if [ -z "${KEYSTORE_B64:-}" ]; then
+            echo "::warning::Секреты подписи не заданы — релиз будет подписан debug-ключом"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > yamaster-release.jks
+          printf 'storeFile=yamaster-release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > keystore.properties
+          chmod 600 keystore.properties yamaster-release.jks
+
+      - name: Build APK + AAB
+        run: |
+          cd android
+          set -o pipefail
+          ./gradlew --no-daemon \
+            -PversionName=${{ steps.ver.outputs.name }} \
+            -PversionCode=${{ steps.ver.outputs.code }} \
+            -PbuildTimestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+            :core:test :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease \
+            2>&1 | tee /tmp/release-build.log
+      - name: Report failure details
+        if: failure()
+        run: ./scripts/ci-report-failure.sh /tmp/release-build.log 20
+
+      - name: Verify APK signature
+        working-directory: android
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | head -1)
+          "$APKSIGNER" verify --print-certs "$APK"
+
+      - name: Rename artifacts
+        working-directory: android
+        run: |
+          mkdir -p ../dist
+          cp app/build/outputs/apk/release/*.apk "../dist/yamaster-${{ steps.ver.outputs.name }}.apk"
+          cp app/build/outputs/bundle/release/*.aab "../dist/yamaster-${{ steps.ver.outputs.name }}.aab"
+          sha256sum ../dist/* > ../dist/SHA256SUMS.txt
+          cat ../dist/SHA256SUMS.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: yamaster-release-${{ steps.ver.outputs.name }}
+          path: dist/*
+          retention-days: 90
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: dist/*
+          generate_release_notes: true
+          body: |
+            ## Ямастер ${{ steps.ver.outputs.name }}
+
+            APK для установки на Android 11+ и AAB для Google Play.
+
+            `sha256` — в файле SHA256SUMS.txt.

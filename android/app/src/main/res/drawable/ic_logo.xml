@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Логотип для шапки приложения (рисуется в Compose через painterResource) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M4,4 L10.5,4 A1.5,1.5 0 0 1 12,5.5 L12,12 A1.5,1.5 0 0 1 10.5,13.5 L4,13.5 A1.5,1.5 0 0 1 2.5,12 L2.5,5.5 A1.5,1.5 0 0 1 4,4 Z" />
+    <path
+        android:fillAlpha="0.85"
+        android:fillColor="#FFFFFF"
+        android:pathData="M13.5,4 L20,4 A1.5,1.5 0 0 1 21.5,5.5 L21.5,12 A1.5,1.5 0 0 1 20,13.5 L13.5,13.5 A1.5,1.5 0 0 1 12,12 L12,5.5 A1.5,1.5 0 0 1 13.5,4 Z" />
+    <path
+        android:fillAlpha="0.85"
+        android:fillColor="#FFFFFF"
+        android:pathData="M2.5,15.5 L10.5,15.5 A1.5,1.5 0 0 1 12,17 L12,18.5 A1.5,1.5 0 0 1 10.5,20 L2.5,20 A1.5,1.5 0 0 1 1,18.5 L1,17 A1.5,1.5 0 0 1 2.5,15.5 Z" />
+    <path
+        android:fillAlpha="0.45"
+        android:fillColor="#FFFFFF"
+        android:pathData="M13.5,15.5 L21.5,15.5 L21.5,20 L13.5,20 A1.5,1.5 0 0 1 12,18.5 L12,17 A1.5,1.5 0 0 1 13.5,15.5 Z" />
+</vector>

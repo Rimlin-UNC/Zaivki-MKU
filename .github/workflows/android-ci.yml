@@ -1,0 +1,212 @@
+name: Android CI
+
+on:
+  push:
+    branches: ["main", "arena/**", "release/**", "feature/**", "fix/**"]
+    paths:
+      - "android/**"
+      - ".github/workflows/android-ci.yml"
+      - "scripts/**"
+  pull_request:
+    paths:
+      - "android/**"
+      - ".github/workflows/android-ci.yml"
+      - "scripts/**"
+  workflow_dispatch:
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: "17"
+  GRADLE_OPTS: "-Dorg.gradle.jvmargs=-Xmx2g -Dorg.gradle.daemon=false"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Быстрые JVM-тесты бизнес-логики (модуль :core) — 1–2 минуты, без SDK
+  # ---------------------------------------------------------------------------
+  core-tests:
+    name: Core unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Run :core tests
+        run: |
+          cd android
+          set -o pipefail
+          ./gradlew --no-daemon --stacktrace :core:test 2>&1 | tee /tmp/core-test.log
+      - name: Report failure details
+        if: failure()
+        run: ./scripts/ci-report-failure.sh /tmp/core-test.log
+      - name: Publish test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: core-test-report
+          path: android/core/build/reports/tests/test
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # 2. Сборка debug APK + unit-тесты app-модуля + lint
+  # ---------------------------------------------------------------------------
+  build-debug:
+    name: Assemble debug APK
+    needs: core-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Setup Android SDK
+        run: ./scripts/setup-android-sdk.sh
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - name: Assemble + unit tests
+        run: |
+          cd android
+          set -o pipefail
+          ./gradlew --no-daemon \
+            -PversionCode=${{ github.run_number }} \
+            -PversionName=1.0.${{ github.run_number }} \
+            -PbuildTimestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
+            :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest \
+            2>&1 | tee /tmp/build-debug.log
+      - name: Report failure details
+        if: failure()
+        run: ./scripts/ci-report-failure.sh /tmp/build-debug.log 20
+      - name: Lint (non blocking report)
+        if: always()
+        working-directory: android
+        continue-on-error: true
+        run: ./gradlew --no-daemon :app:lintDebug
+      - name: Report test counts
+        if: success()
+        run: |
+          set -u
+          python3 - <<'PY_XML'
+          import glob, xml.etree.ElementTree as ET
+          total = failed = 0
+          for pattern in ("android/core/build/test-results/test/*.xml",
+                          "android/app/build/test-results/testDebugUnitTest/*.xml"):
+              for path in glob.glob(pattern):
+                  root = ET.parse(path).getroot()
+                  total += int(root.get("tests", 0))
+                  failed += int(root.get("failures", 0)) + int(root.get("errors", 0))
+          print(f"::notice::JVM-тесты: {total} выполнено, {failed} упало")
+          if total == 0:
+              print("::error::JVM-тесты не найдены")
+              raise SystemExit(1)
+          PY_XML
+          APK_TEST=$(ls android/app/build/outputs/apk/androidTest/debug/*.apk 2>/dev/null | head -1 || true)
+          if [ -n "$APK_TEST" ]; then
+            echo "::notice::androidTest APK собран (${APK_TEST##*/}) — инструментальные тесты компилируются"
+          else
+            echo "::error::androidTest APK не собран — тесты androidTest не компилируются"
+            exit 1
+          fi
+
+      - name: Report APK facts
+        if: success()
+        run: |
+          set -u
+          SDK="${ANDROID_HOME:-$(grep -s '^sdk.dir=' android/local.properties | cut -d= -f2)}"
+          APK=$(ls android/app/build/outputs/apk/debug/*.apk | head -1)
+          AAPT=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | head -1)
+          APKSIGNER=$(ls "$SDK"/build-tools/*/apksigner 2>/dev/null | head -1)
+          SIZE=$(( $(stat -c%s "$APK") / 1024 ))
+          BADGING=$("$AAPT" dump badging "$APK" 2>/dev/null | head -1 || true)
+          SIGNER=$("$APKSIGNER" verify --print-certs "$APK" 2>&1 | head -2 | tr '\n' ' ' || true)
+          echo "APK: $APK — ${SIZE} КБ"
+          echo "badging: $BADGING"
+          echo "подпись: $SIGNER"
+          echo "::notice::APK собран: ${APK##*/}, ${SIZE} КБ | $BADGING"
+          echo "::notice::Подпись APK: $SIGNER"
+          for AAB in android/app/build/outputs/bundle/release/*.aab; do
+            if [ -f "$AAB" ]; then
+              echo "::notice::AAB: ${AAB##*/} ($(( $(stat -c%s "$AAB") / 1024 )) КБ)"
+            fi
+          done
+          exit 0
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yamaster-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 30
+      - name: Upload lint & test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            android/app/build/reports/lint-results-debug.html
+            android/app/build/reports/tests
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # 3. Проверка, что релизная ветка собирается с minify (R8) — ловит ошибки proguard
+  # ---------------------------------------------------------------------------
+  build-release-unsigned:
+    name: Assemble release (unsigned check)
+    needs: core-tests
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - name: Setup Android SDK
+        run: ./scripts/setup-android-sdk.sh
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Assemble release (debug-key signed fallback)
+        run: |
+          cd android
+          set -o pipefail
+          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease 2>&1 | tee /tmp/build-release.log
+      - name: Report failure details
+        if: failure()
+        run: ./scripts/ci-report-failure.sh /tmp/build-release.log 20
+      - name: Report release artifacts
+        if: success()
+        run: |
+          set -u
+          SDK="${ANDROID_HOME:-$(grep -s '^sdk.dir=' android/local.properties | cut -d= -f2)}"
+          AAPT=$(ls "$SDK"/build-tools/*/aapt2 2>/dev/null | head -1)
+          APKSIGNER=$(ls "$SDK"/build-tools/*/apksigner 2>/dev/null | head -1)
+          for APK in android/app/build/outputs/apk/release/*.apk; do
+            [ -f "$APK" ] || continue
+            BADGING=$("$AAPT" dump badging "$APK" 2>/dev/null | head -1 || true)
+            echo "::notice::release APK ${APK##*/}: $(( $(stat -c%s "$APK") / 1024 )) КБ | $BADGING"
+            "$APKSIGNER" verify --print-certs "$APK" 2>&1 | head -2 || true
+          done
+          for AAB in android/app/build/outputs/bundle/release/*.aab; do
+            [ -f "$AAB" ] || continue
+            echo "::notice::release AAB ${AAB##*/}: $(( $(stat -c%s "$AAB") / 1024 )) КБ — R8/shrink прошли"
+          done
+          exit 0
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: yamaster-release-unsigned
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab
+          retention-days: 14
