@@ -10,6 +10,13 @@
   НДС, контрольная сумма ИНН, CSV) с JVM-тестами.
 - Диагностический отчёт для поддержки: `Настройки → Поддержка` (без персональных данных).
 - JVM-тесты маппинга Entity ⇄ Domain (`MappersTest`, 6 кейсов).
+- Логика списка заявок вынесена из `OrdersViewModel` в `OrdersQuery` и покрыта
+  12 тестами (поиск, фильтр, 5 сортировок, счётчики).
+- Инструментальные тесты Room/DAO на эмуляторе (`OrderDaoTest`, 7 тестов: каскады,
+  статусы, номера счетов) + workflow `Android instrumented tests`.
+- CI публикует факты о собранных APK/AAB (размер, package/version, подпись) аннотациями.
+- `scripts/ci-report-failure.sh` — причины падения сборки в аннотациях (для окружений,
+  где логи job'ов недоступны).
 - Скрипты `setup-android-sdk.sh`, `build-apk.sh`, `generate-keystore.sh`,
   `preflight-check.sh`.
 - CI: тесты `:core`, debug APK, проверка release-сборки с R8; релизный workflow по тегу.
