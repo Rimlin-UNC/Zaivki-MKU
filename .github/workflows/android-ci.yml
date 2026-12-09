@@ -42,7 +42,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: Run :core tests
         working-directory: android
-        run: ./gradlew --no-daemon :core:test
+        run: ./gradlew --no-daemon :core:test 2>&1 | tee /tmp/core-test.log
+      - name: Report failure details
+        if: failure()
+        run: ./scripts/ci-report-failure.sh /tmp/core-test.log
       - name: Publish test report
         if: always()
         uses: actions/upload-artifact@v4
@@ -83,7 +86,10 @@ jobs:
             -PversionCode=${{ github.run_number }} \
             -PversionName=1.0.${{ github.run_number }} \
             -PbuildTimestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
-            :app:testDebugUnitTest :app:assembleDebug
+            :app:testDebugUnitTest :app:assembleDebug 2>&1 | tee /tmp/build-debug.log
+      - name: Report failure details
+        if: failure()
+        run: ./scripts/ci-report-failure.sh /tmp/build-debug.log 20
       - name: Lint (non blocking report)
         if: always()
         working-directory: android
@@ -129,7 +135,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Assemble release (debug-key signed fallback)
         working-directory: android
-        run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
+        run: ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease 2>&1 | tee /tmp/build-release.log
+      - name: Report failure details
+        if: failure()
+        run: ./scripts/ci-report-failure.sh /tmp/build-release.log 20
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:

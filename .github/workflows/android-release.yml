@@ -85,7 +85,11 @@ jobs:
             -PversionName=${{ steps.ver.outputs.name }} \
             -PversionCode=${{ steps.ver.outputs.code }} \
             -PbuildTimestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ) \
-            :core:test :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease
+            :core:test :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease \
+            2>&1 | tee /tmp/release-build.log
+      - name: Report failure details
+        if: failure()
+        run: ./scripts/ci-report-failure.sh /tmp/release-build.log 20
 
       - name: Verify APK signature
         working-directory: android
