@@ -52,5 +52,42 @@ while IFS= read -r line; do
   [ -n "$msg" ] && echo "::error::$msg"
 done < <(clean "$LOG" | grep -A 6 'What went wrong' | grep -vE 'What went wrong|^\* Try|^--$|^$' | head -n 6)
 
+# ---------------------------------------------------------------------------
+# Детали упавших тестов: строки "Test > case FAILED" из консоли
+# ---------------------------------------------------------------------------
+echo "=== Упавшие тесты (консоль) ==="
+clean "$LOG" | grep -E 'FAILED$|^[A-Za-z0-9_.]+ > .* FAILED' | grep -v 'Task :' | head -n 25 || true
+while IFS= read -r line; do
+  msg=$(printf '%s' "$line" | sed -e 's/^[[:space:]]*//' | cut -c1-900)
+  echo "::error::тест: $msg"
+done < <(clean "$LOG" | grep -E '^[A-Za-z0-9_.]+ > .* FAILED$' | head -n 12)
+
+# ---------------------------------------------------------------------------
+# То же из JUnit XML (надёжнее, чем консоль)
+# ---------------------------------------------------------------------------
+shopt -s nullglob
+for xml in android/core/build/test-results/test/*.xml \
+           android/app/build/test-results/testDebugUnitTest/*.xml \
+           android/app/build/test-results/test/*.xml; do
+  python3 - "$xml" <<'PY_XML' || true
+import sys, xml.etree.ElementTree as ET
+path = sys.argv[1]
+try:
+    root = ET.parse(path).getroot()
+except Exception as exc:
+    print(f"::warning::не удалось разобрать {path}: {exc}")
+    sys.exit(0)
+for case in root.iter('testcase'):
+    for failure in list(case.findall('failure')) + list(case.findall('error')):
+        text = (failure.text or '').strip().splitlines()
+        head = text[0] if text else (failure.get('message') or 'без сообщения')
+        msg = f"{case.get('classname','?')}.{case.get('name','?')}: {head}"[:900]
+        print(f"::error::{msg}")
+        # первые 3 строки трассировки — в вывод шага
+        for line in text[1:4]:
+            print(f"    {line.strip()[:300]}")
+PY_XML
+done
+
 echo "=== Последние 30 строк лога ==="
 clean "$LOG" | tail -n 30
