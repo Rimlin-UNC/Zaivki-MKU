@@ -57,9 +57,13 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
+            set -o pipefail
+            echo "--- подключённые устройства ---"
+            adb devices -l || true
             cd android
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest 2>&1 | tee /tmp/instrumented.log
-          # при падении прикладываем отчёт и разбираем лог аннотациями
+            ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest 2>&1 | tee /tmp/instrumented.log
+            echo "--- результаты ---"
+            find app/build/outputs/androidTest-results -name '*.xml' | head -20 || true
 
       - name: Report failure details
         if: failure()
@@ -73,9 +77,9 @@ jobs:
           FILES=(android/app/build/outputs/androidTest-results/connected/**/*.xml
                  android/app/build/outputs/androidTest-results/connected/*.xml)
           if [ ${#FILES[@]} -eq 0 ]; then
-            echo "::warning::XML-результаты инструментальных тестов не найдены — проверьте, что тесты действительно запускались"
-            find android/app/build/outputs -maxdepth 4 -type f | head -20
-            exit 0
+            echo "::error::XML-результаты инструментальных тестов не найдены — тесты НЕ запускались (эмулятор/устройство не подключилось)"
+            find android/app/build/outputs -maxdepth 5 -type f 2>/dev/null | head -20
+            exit 1
           fi
           python3 - "${FILES[@]}" <<'PY_XML'
           import sys, xml.etree.ElementTree as ET
@@ -96,7 +100,8 @@ jobs:
                   print(f"::notice::[{status}] {case.get('classname','?')}.{case.get('name','?')}")
           print(f"::notice::Инструментальные тесты: всего {total}, упало {failed}, пропущено {skipped}")
           if total == 0:
-              print("::warning::Запущено 0 инструментальных тестов — проверьте конфигурацию androidTest")
+              print("::error::Запущено 0 инструментальных тестов — проверьте androidTest и эмулятор")
+              sys.exit(1)
           PY_XML
 
       - name: Upload instrumented test reports
