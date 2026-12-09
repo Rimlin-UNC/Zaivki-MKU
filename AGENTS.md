@@ -485,7 +485,26 @@ hotfix-релиз при S1. Постмортем для S1 обязателен
 
 ---
 
-## 15. Быстрый старт для нового участника (и для агента)
+## 15. Переменные окружения и ограничения доверенной сборки
+
+| Переменная | Значение | Зачем |
+|---|---|---|
+| `JAVA_HOME` | путь к JDK 17 | иначе Gradle возьмёт другую версию |
+| `ANDROID_HOME` / `ANDROID_SDK_ROOT` | путь к Android SDK (platform 35, build-tools 35.0.0) | сборка Android |
+| `VERSION_CODE`, `VERSION_NAME` | целое / semver | передаются в `-PversionCode/-PversionName` |
+| `TOOLS_DIR` | куда ставить SDK (по умолчанию `~/tools`) | `scripts/setup-android-sdk.sh`, `build-apk.sh` |
+| `BUILD_TIMESTAMP` | ISO-8601 | попадает в `BuildConfig` и в отчёт поддержки |
+| `KEYSTORE_B64`, `STORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` | только в CI-секретах | восстановление ключа подписи |
+
+**Ограничения окружения:** полная сборка требует сети до `dl.google.com`,
+`repo.maven.apache.org`, `services.gradle.org` и JDK 17; в закрытом контуре
+используется прогретый Gradle-кеш и `--offline` (см. `docs/02-build-local-and-ci.md` §7).
+Если сборку выполнить невозможно, агент обязан прямо указать это в отчёте: успешная
+компиляция **не может** быть заявлена без реального артефакта в `dist/`.
+
+---
+
+## 16. Быстрый старт для нового участника (и для агента)
 
 ```bash
 git clone <repo> && cd Zaivki-MKU
