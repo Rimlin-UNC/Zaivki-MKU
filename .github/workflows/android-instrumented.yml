@@ -67,7 +67,29 @@ jobs:
 
       - name: Report failure details
         if: failure()
-        run: ./scripts/ci-report-failure.sh /tmp/instrumented.log 20
+        run: |
+          set -u
+          LOG=/tmp/instrumented.log
+          if [ -f "$LOG" ]; then
+            ./scripts/ci-report-failure.sh "$LOG" 20
+          else
+            echo "::error::лог /tmp/instrumented.log отсутствует — скрипт тестов не стартовал"
+          fi
+
+      - name: Diagnose emulator
+        if: always()
+        run: |
+          set -u
+          echo "--- adb devices ---"; adb devices -l || true
+          echo "--- avd ---"; (ls ~/.android/avd 2>/dev/null || echo "нет AVD") | head -5
+          echo "--- build outputs ---"; find android/app/build/outputs -maxdepth 5 -type f 2>/dev/null | head -20
+          echo "--- apk для тестов ---"; ls -la android/app/build/outputs/apk/debug/ 2>/dev/null || echo "нет debug APK"
+          echo "--- apk тестов ---"; ls -la android/app/build/outputs/apk/androidTest/debug/ 2>/dev/null || echo "нет androidTest APK"
+          if [ -f /tmp/instrumented.log ]; then
+            echo "--- хвост лога ---"; tail -n 40 /tmp/instrumented.log
+          else
+            echo "--- лога нет: шаг gradle не выполнялся ---"
+          fi
 
       - name: Report executed tests
         if: always()
