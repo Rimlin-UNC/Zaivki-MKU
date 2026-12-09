@@ -116,8 +116,15 @@ class OrderRulesTest {
         assertEquals("12500,00", Formatters.numberForCsv(12500.0))
         assertEquals("1500,50", Formatters.numberForCsv(1500.5))
         assertEquals("+7 (999) 123-45-67", Formatters.phoneMask("79991234567"))
-        assertEquals("1 позиция", Formatters.plural(1, "позиция", "позиции", "позиций"))
-        assertEquals("3 позиции", Formatters.plural(3, "позиция", "позиции", "позиций"))
-        assertEquals("11 позиций", Formatters.plural(11, "позиция", "позиции", "позиций"))
+        // plural() возвращает только словоформу — число подставляет вызывающий код
+        assertEquals("позиция", Formatters.plural(1, "позиция", "позиции", "позиций"))
+        assertEquals("позиции", Formatters.plural(3, "позиция", "позиции", "позиций"))
+        assertEquals("позиций", Formatters.plural(11, "позиция", "позиции", "позиций"))
+        assertEquals("позиций", Formatters.plural(21, "позиция", "позиции", "позиций"))
+        // проверяем и полную фразу, как её собирает UI-уведомление
+        assertEquals(
+            "5 позиций",
+            "5 " + Formatters.plural(5, "позиция", "позиции", "позиций")
+        )
     }
 }
