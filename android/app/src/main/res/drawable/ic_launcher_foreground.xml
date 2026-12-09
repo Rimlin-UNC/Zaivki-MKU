@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Передний слой адаптивной иконки: стилизованная плитка (бренд «Ямастер») -->
+<!--
+    Адаптивная иконка «Ямастер»: монограмма «Я» под строительной каской.
+    Форма оставлена в безопасной центральной зоне Android adaptive icon.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <!-- Каска с центральным ребром жёсткости (прорезь — прозрачная). -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M31,31 L53,31 A5,5 0 0 1 58,36 L58,58 A5,5 0 0 1 53,63 L31,63 A5,5 0 0 1 26,58 L26,36 A5,5 0 0 1 31,31 Z" />
+        android:fillColor="@color/orange_400"
+        android:fillType="evenOdd"
+        android:pathData="M 28,40 C 28,29.5 37.5,21 54,21 C 70.5,21 80,29.5 80,40 H 85 V 46 H 23 V 40 Z M 53,24 H 55 V 38 H 53 Z" />
+
+    <!-- Фирменная буква «Я» — основной знак приложения. -->
     <path
-        android:fillAlpha="0.85"
-        android:fillColor="#FFFFFF"
-        android:pathData="M64,31 L82,31 A5,5 0 0 1 87,36 L87,54 A5,5 0 0 1 82,59 L64,59 A5,5 0 0 1 59,54 L59,36 A5,5 0 0 1 64,31 Z" />
-    <path
-        android:fillAlpha="0.85"
-        android:fillColor="#FFFFFF"
-        android:pathData="M26,69 L48,69 A5,5 0 0 1 53,74 L53,77 A5,5 0 0 1 48,82 L26,82 A5,5 0 0 1 21,77 L21,74 A5,5 0 0 1 26,69 Z" />
-    <path
-        android:fillAlpha="0.45"
-        android:fillColor="#FFFFFF"
-        android:pathData="M59,69 L87,69 A5,5 0 0 1 87,69 L87,82 L59,82 A5,5 0 0 1 59,82 Z" />
+        android:fillColor="@color/orange_400"
+        android:fillType="evenOdd"
+        android:pathData="M 78,49 H 52 C 39.5,49 32,56.2 32,66.2 C 32,74 36.4,78.6 45.4,80.4 L 31,86 H 48 L 61.3,74 H 66 V 86 H 78 Z M 51.5,57 H 66 V 67 H 51 C 46.3,67 44,64.9 44,62 C 44,58.7 46.5,57 51.5,57 Z" />
 </vector>

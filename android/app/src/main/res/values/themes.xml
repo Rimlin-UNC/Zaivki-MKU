@@ -2,7 +2,7 @@
 <resources>
     <!-- Тема splash-экрана (Android 12+ использует SplashScreen API) -->
     <style name="Theme.Yamaster.Splash" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/orange_500</item>
+        <item name="windowSplashScreenBackground">@color/ic_launcher_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.Yamaster</item>
     </style>

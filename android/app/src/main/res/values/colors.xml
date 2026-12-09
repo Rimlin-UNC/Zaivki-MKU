@@ -12,6 +12,6 @@
     <color name="success">#FF43A047</color>
     <color name="danger">#FFE53935</color>
 
-    <!-- Иконка приложения (адаптивная) -->
-    <color name="ic_launcher_background">#FFF57C00</color>
+    <!-- Тёмная подложка адаптивной иконки; оранжевый знак повторяет фирменный логотип. -->
+    <color name="ic_launcher_background">#FF1A1A1A</color>
 </resources>
