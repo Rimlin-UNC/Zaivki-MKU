@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 
+<!-- новые изменения после 1.1.0 -->
+
+## [1.1.0] - 2026-12-09
+
 ### Added
 - Модуль `:core` — бизнес-логика на чистом Kotlin (суммы, валидация, нумерация счетов,
   НДС, контрольная сумма ИНН, CSV) с JVM-тестами.
@@ -18,6 +22,9 @@
   размер/package/version/подпись APK и AAB.
 - `scripts/ci-report-failure.sh` — причины падения сборки в аннотациях (для окружений,
   где логи job'ов недоступны).
+- Сборка `./scripts/build-apk.sh` теперь прогоняет тесты `:app` и компилирует androidTest.
+- Релиз по тегу: монотонный `versionCode` (от `main`), сверка тега с CHANGELOG,
+  факты сборки в теле GitHub Release, защита от нулевых артефактов.
 - Скрипты `setup-android-sdk.sh`, `build-apk.sh`, `generate-keystore.sh`,
   `preflight-check.sh`.
 - CI: тесты `:core`, debug APK, проверка release-сборки с R8; релизный workflow по тегу.
